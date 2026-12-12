@@ -1,0 +1,21 @@
+# Python & virtual environment
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Generated data & heavy local artifacts (reproducible via python main.py)
+data/raw/*.csv
+output/*.db
+output/*.xlsx
+
+# Keep docs/img/*.png and reports/*.json tracked for GitHub README rendering
+!docs/img/*.png
+!reports/*.json
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

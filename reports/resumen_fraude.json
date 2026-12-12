@@ -1,0 +1,115 @@
+{
+  "entidad": "Banco Pacífico Digital (Datos 100% Sintéticos)",
+  "seed": 42,
+  "dataset": {
+    "total_transacciones": 60056,
+    "cuentas_unicas": 2500,
+    "dias_observados": 90,
+    "total_fraudes": 1056,
+    "tasa_fraude_pct": 1.76,
+    "monto_total_fraude_cop": 672194902.32
+  },
+  "modelos": {
+    "reglas_sql": {
+      "precision": 0.951,
+      "recall": 0.5511,
+      "f1": 0.6978,
+      "pr_auc": 0.5815,
+      "roc_auc": 0.7962,
+      "accuracy": 0.9916,
+      "fpr": 0.0005,
+      "fpr_pct": 0.05,
+      "tp": 582,
+      "fp": 30,
+      "tn": 58970,
+      "fn": 474,
+      "alertas_totales": 612,
+      "alertas_diarias_promedio": 6.8
+    },
+    "isolation_forest": {
+      "precision": 0.7436,
+      "recall": 0.9309,
+      "f1": 0.8267,
+      "pr_auc": 0.9424,
+      "roc_auc": 0.9897,
+      "accuracy": 0.9931,
+      "fpr": 0.0057,
+      "fpr_pct": 0.57,
+      "tp": 983,
+      "fp": 339,
+      "tn": 58661,
+      "fn": 73,
+      "alertas_totales": 1322,
+      "alertas_diarias_promedio": 14.7
+    },
+    "hibrido": {
+      "precision": 0.8187,
+      "recall": 0.928,
+      "f1": 0.87,
+      "pr_auc": 0.9319,
+      "roc_auc": 0.9895,
+      "accuracy": 0.9951,
+      "fpr": 0.0037,
+      "fpr_pct": 0.37,
+      "tp": 980,
+      "fp": 217,
+      "tn": 58783,
+      "fn": 76,
+      "alertas_totales": 1197,
+      "alertas_diarias_promedio": 13.3
+    }
+  },
+  "recall_por_tipologia": {
+    "card_testing": {
+      "casos": 255,
+      "recall_reglas_sql": 0.3333,
+      "recall_isolation_forest": 0.9098,
+      "recall_hibrido": 0.9059
+    },
+    "monto_atipico_nocturno": {
+      "casos": 240,
+      "recall_reglas_sql": 0.6917,
+      "recall_isolation_forest": 0.975,
+      "recall_hibrido": 0.975
+    },
+    "velocidad_rafaga": {
+      "casos": 331,
+      "recall_reglas_sql": 0.4109,
+      "recall_isolation_forest": 0.8671,
+      "recall_hibrido": 0.861
+    },
+    "viaje_imposible": {
+      "casos": 230,
+      "recall_reglas_sql": 0.8478,
+      "recall_isolation_forest": 1.0,
+      "recall_hibrido": 1.0
+    }
+  },
+  "fraude_por_canal": {
+    "ATM": {
+      "transacciones": 6050,
+      "fraudes": 66,
+      "tasa_fraude_pct": 1.09
+    },
+    "App Móvil": {
+      "transacciones": 20317,
+      "fraudes": 197,
+      "tasa_fraude_pct": 0.97
+    },
+    "E-commerce": {
+      "transacciones": 8653,
+      "fraudes": 590,
+      "tasa_fraude_pct": 6.82
+    },
+    "POS/Tarjeta": {
+      "transacciones": 14163,
+      "fraudes": 63,
+      "tasa_fraude_pct": 0.44
+    },
+    "Web": {
+      "transacciones": 10873,
+      "fraudes": 140,
+      "tasa_fraude_pct": 1.29
+    }
+  }
+}
