@@ -36,8 +36,8 @@ flowchart LR
 - **Lenguaje:** Python 3.14
 - **SQL Analítico:** SQLite (`sqlite3` stdlib) con consulta compatible con **PostgreSQL y SQLite** (`LAG()`, `AVG() OVER (PARTITION BY ...)`, `RANGE BETWEEN ... PRECEDING`).
 - **Analítica y ML:** `pandas`, `numpy`, `scikit-learn` (`IsolationForest`, `StandardScaler`, curvas Precision-Recall).
-- **Visualización y Reporting:** `matplotlib`, `seaborn`, `openpyxl` (formato condicional ejecutivo), Jupyter Notebook (`nbformat`).
-- **Calidad y CI:** `pytest` (5 pruebas unitarias) + GitHub Actions CI.
+- **Visualización y Reporting:** `matplotlib`, `seaborn`, `openpyxl` (formato condicional ejecutivo), `streamlit` (simulador interactivo), Jupyter Notebook (`nbformat`).
+- **Calidad y CI:** `pytest` (7 pruebas unitarias) + GitHub Actions CI.
 
 ---
 
@@ -98,11 +98,28 @@ python -m pytest -v
 
 ---
 
+## Dashboard interactivo (Streamlit)
+
+El proyecto incluye un **Simulador de Alertas de Fraude** en `app/dashboard.py` (ejecutable de inmediato sin pasos previos: si `output/fraude.db` no existe, genera el dataset sintético `SEED = 42` y ejecuta las reglas SQL + Isolation Forest en memoria):
+
+```bash
+streamlit run app/dashboard.py
+```
+
+Desde el dashboard interactivo puedes simular y explorar:
+- **Filtros operativos:** selección múltiple de canales (`E-commerce`, `Web`, `ATM`, `App Móvil`, `POS/Tarjeta`) y motor de detección (`Híbrido (Reglas SQL + IF)`, `Reglas SQL` o `Isolation Forest`).
+- **Trade-off Precision vs. Recall vs. Fatiga de Alertas (FPR):** deslizador de umbral de sensibilidad y deslizador de capacidad diaria del equipo de analistas (alertas/día) con KPIs en vivo y alertas de sobrecarga operativa.
+- **Tres vistas interactivas:** comparación de enfoques y tasa de fraude por canal, matriz de confusión + curva de carga operativa y cobertura por tipología (`viaje_imposible`, `monto_atipico_nocturno`, `velocidad_rafaga`, `card_testing`), y bandeja de alertas prioritarias con reglas SQL disparadas y puntaje de anomalía.
+
+---
+
 ## Estructura del Repositorio
 
 ```text
 deteccion-fraude-transacciones/
 ├── .github/workflows/ci.yml              # Integración continua con pytest
+├── app/
+│   └── dashboard.py                      # Simulador interactivo de alertas en Streamlit
 ├── data/raw/                             # CSV sintético generado localmente (ignorado en git)
 ├── docs/img/                             # 4 gráficos PNG de alta resolución
 ├── notebooks/
@@ -120,7 +137,7 @@ deteccion-fraude-transacciones/
 │   ├── charts.py                         # Generación de 4 gráficos PNG
 │   └── report.py                         # Reporte automatizado en Excel (openpyxl)
 ├── tests/
-│   └── test_fraude.py                    # 5 pruebas unitarias con pytest
+│   └── test_fraude.py                    # 7 pruebas unitarias con pytest
 ├── GUIA_APRENDIZAJE.md                   # Guía de estudio y preparación de entrevistas
 ├── main.py                               # Punto de entrada único
 └── requirements.txt                      # Dependencias fijadas multiplataforma

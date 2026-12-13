@@ -7,6 +7,15 @@ from pathlib import Path
 import pandas as pd
 from openpyxl import load_workbook
 
+from app.dashboard import (
+    ENGINE_HYBRID,
+    ENGINE_ISO,
+    ENGINE_RULES,
+    build_threshold_curve,
+    compute_typology_breakdown,
+    filter_priority_alerts,
+    simulate_threshold,
+)
 from src.generate_data import generate_transactions
 from src.model import FEATURE_COLUMNS, engineer_features, train_and_evaluate
 from src.report import generate_excel_report
@@ -113,3 +122,45 @@ def test_excel_report_generation(tmp_path: Path):
     ws_top = wb["Top 100 Alertas Prioritarias"]
     # Fila 3 es encabezado + 100 filas de alertas -> 103 filas
     assert ws_top.max_row == 103
+
+
+def test_dashboard_threshold_simulation_monotonicity():
+    """Verifica que subir el umbral reduzca el volumen de alertas y mantenga métricas válidas."""
+    raw = generate_transactions(n_accounts=80, n_legit=1000, n_days=15, seed=42)
+    scored = evaluate_sql_rules(raw, db_path=None)
+    final_df, _ = train_and_evaluate(scored, save_summary_path=None)
+
+    for engine in (ENGINE_HYBRID, ENGINE_ISO, ENGINE_RULES):
+        low = simulate_threshold(final_df, engine=engine, threshold=0.25, n_days=15)
+        high = simulate_threshold(final_df, engine=engine, threshold=0.75, n_days=15)
+        assert low["alertas_totales"] >= high["alertas_totales"]
+        assert low["recall"] >= high["recall"]
+        assert 0.0 <= low["fpr"] <= 1.0
+        assert 0.0 <= high["precision"] <= 1.0
+
+    curve = build_threshold_curve(final_df, engine=ENGINE_HYBRID, n_days=15)
+    assert len(curve) > 10
+    assert {"threshold", "precision", "recall", "fpr_pct", "alertas_diarias_promedio"}.issubset(curve.columns)
+
+
+def test_dashboard_typology_and_priority_alerts_helpers():
+    """Valida el desglose por tipología y el filtrado de la bandeja de alertas prioritarias."""
+    raw = generate_transactions(n_accounts=80, n_legit=1000, n_days=15, seed=42)
+    scored = evaluate_sql_rules(raw, db_path=None)
+    final_df, _ = train_and_evaluate(scored, save_summary_path=None)
+
+    typology_df = compute_typology_breakdown(final_df, engine=ENGINE_HYBRID, threshold=0.44)
+    assert not typology_df.empty
+    assert (typology_df["casos"] == typology_df["detectados"] + typology_df["perdidos"]).all()
+
+    alerts_df = filter_priority_alerts(
+        final_df,
+        engine=ENGINE_HYBRID,
+        threshold=0.44,
+        selected_typologies=["viaje_imposible", "card_testing"],
+        only_alerted=True,
+        top_n=25,
+    )
+    assert len(alerts_df) <= 25
+    assert set(alerts_df["fraud_type"]).issubset({"viaje_imposible", "card_testing"})
+    assert alerts_df["score_activo"].is_monotonic_decreasing
